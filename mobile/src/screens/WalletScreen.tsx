@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SolanaService } from '../services/SolanaService';
+import { StellarService } from '../services/StellarService';
 import { StorageService } from '../services/StorageService';
 import { PayPulseIconSimple } from '../components/PayPulseIcon';
 
@@ -12,7 +12,7 @@ export const WalletScreen: React.FC<{ onNavigate: (screen: string) => void }> = 
   const [refreshing, setRefreshing] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
 
-  const solana = new SolanaService('testnet');
+  const stellar = new StellarService('testnet');
   const storage = new StorageService();
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export const WalletScreen: React.FC<{ onNavigate: (screen: string) => void }> = 
       let wallet = await storage.getWallet();
       
       if (!wallet) {
-        const newWallet = await solana.createWallet();
+        const newWallet = await stellar.createWallet();
         await storage.saveWallet(newWallet.publicKey, newWallet.secretKey);
         wallet = newWallet;
       }
@@ -34,8 +34,11 @@ export const WalletScreen: React.FC<{ onNavigate: (screen: string) => void }> = 
       await checkConnectivity();
 
       // Subscribe to real-time balance updates
-      const unsubscribe = solana.subscribeToBalance(wallet.publicKey, (newBalance) => {
-        console.log('💰 Balance updated:', newBalance);
+      const unsubscribe = stellar.subscribeToBalance(wallet.publicKey, (newBalance) => {
+        // Only log if balance actually changed significantly
+        if (Math.abs(newBalance - balance) > 0.01) {
+          console.log('💰 Balance updated:', newBalance);
+        }
         setBalance(newBalance);
       });
 
@@ -52,7 +55,7 @@ export const WalletScreen: React.FC<{ onNavigate: (screen: string) => void }> = 
 
   const fetchBalance = async (pubKey: string) => {
     try {
-      const bal = await solana.getBalance(pubKey);
+      const bal = await stellar.getBalance(pubKey);
       setBalance(bal);
     } catch (error) {
       console.error('Failed to fetch balance:', error);
@@ -60,7 +63,7 @@ export const WalletScreen: React.FC<{ onNavigate: (screen: string) => void }> = 
   };
 
   const checkConnectivity = async () => {
-    const online = await solana.isOnline();
+    const online = await stellar.isOnline();
     setIsOnline(online);
   };
 
@@ -136,8 +139,8 @@ export const WalletScreen: React.FC<{ onNavigate: (screen: string) => void }> = 
       >
         <View style={styles.balanceContent}>
           <Text style={styles.balanceLabel}>Total Balance</Text>
-          <Text style={styles.balanceAmount}>{balance.toFixed(4)} SOL</Text>
-          <Text style={styles.balanceUsd}>≈ ${(balance * 150).toFixed(2)} USD</Text>
+          <Text style={styles.balanceAmount}>{balance.toFixed(4)} XLM</Text>
+          <Text style={styles.balanceUsd}>≈ ${(balance * 0.12).toFixed(2)} USD</Text>
         </View>
       </LinearGradient>
 

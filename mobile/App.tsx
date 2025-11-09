@@ -1,6 +1,20 @@
 import 'react-native-get-random-values';
+import 'react-native-url-polyfill/auto';
 import { Buffer } from 'buffer';
 global.Buffer = Buffer;
+
+// Polyfill for EventSource (Stellar SDK streaming)
+if (typeof global.EventSource === 'undefined') {
+  global.EventSource = class EventSource {
+    constructor(url) {
+      this.url = url;
+      this.readyState = 0;
+    }
+    addEventListener() {}
+    removeEventListener() {}
+    close() {}
+  };
+}
 
 import React, { useState, useEffect } from 'react';
 import { StatusBar, View, ActivityIndicator, AppState } from 'react-native';

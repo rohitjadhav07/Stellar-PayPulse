@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Switch, Alert, Linking } from 'react-native';
 import { StorageService } from '../services/StorageService';
-import { SolanaService } from '../services/SolanaService';
+import { StellarService } from '../services/StellarService';
 import { PayPulseIcon } from '../components/PayPulseIcon';
 
 export const ProfileScreen: React.FC<{ onBack: () => void; onLogout: () => void }> = ({ onBack, onLogout }) => {
@@ -12,7 +12,7 @@ export const ProfileScreen: React.FC<{ onBack: () => void; onLogout: () => void 
   const [pendingCount, setPendingCount] = useState(0);
 
   const storage = new StorageService();
-  const solana = new SolanaService();
+  const stellar = new StellarService('testnet');
 
   useEffect(() => {
     loadUserData();
@@ -61,7 +61,7 @@ export const ProfileScreen: React.FC<{ onBack: () => void; onLogout: () => void 
 
   const handleViewOnExplorer = () => {
     if (wallet?.publicKey) {
-      Linking.openURL(`https://explorer.solana.com/address/${wallet.publicKey}?cluster=testnet`);
+      Linking.openURL(`https://stellar.expert/explorer/testnet/account/${wallet.publicKey}`);
     }
   };
 
@@ -106,7 +106,7 @@ export const ProfileScreen: React.FC<{ onBack: () => void; onLogout: () => void 
             <Text style={styles.actionCardIcon}>🔍</Text>
             <View style={styles.actionCardContent}>
               <Text style={styles.actionCardTitle}>View on Explorer</Text>
-              <Text style={styles.actionCardDescription}>See your wallet on Solana Explorer</Text>
+              <Text style={styles.actionCardDescription}>See your wallet on Stellar Expert</Text>
             </View>
             <Text style={styles.actionCardArrow}>→</Text>
           </TouchableOpacity>
@@ -116,6 +116,28 @@ export const ProfileScreen: React.FC<{ onBack: () => void; onLogout: () => void 
             <View style={styles.actionCardContent}>
               <Text style={styles.actionCardTitle}>Export Private Key</Text>
               <Text style={styles.actionCardDescription}>Backup your wallet (Keep secure!)</Text>
+            </View>
+            <Text style={styles.actionCardArrow}>→</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Bluetooth Devices</Text>
+          
+          <TouchableOpacity style={styles.actionCard} onPress={() => Alert.alert('Bluetooth Devices', 'Manage your trusted Bluetooth devices for payments')}>
+            <Text style={styles.actionCardIcon}>📱</Text>
+            <View style={styles.actionCardContent}>
+              <Text style={styles.actionCardTitle}>Manage Devices</Text>
+              <Text style={styles.actionCardDescription}>Add wallet addresses to Bluetooth devices</Text>
+            </View>
+            <Text style={styles.actionCardArrow}>→</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionCard} onPress={() => Alert.alert('Default Wallet', 'Set your default wallet address for Bluetooth payments')}>
+            <Text style={styles.actionCardIcon}>💳</Text>
+            <View style={styles.actionCardContent}>
+              <Text style={styles.actionCardTitle}>Default Payment Wallet</Text>
+              <Text style={styles.actionCardDescription}>Choose wallet for Bluetooth payments</Text>
             </View>
             <Text style={styles.actionCardArrow}>→</Text>
           </TouchableOpacity>
@@ -161,7 +183,7 @@ export const ProfileScreen: React.FC<{ onBack: () => void; onLogout: () => void 
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Network</Text>
-              <Text style={styles.infoValue}>Solana Testnet</Text>
+              <Text style={styles.infoValue}>Stellar Testnet</Text>
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Pending Transactions</Text>
@@ -194,9 +216,9 @@ export const ProfileScreen: React.FC<{ onBack: () => void; onLogout: () => void 
           <View style={styles.aboutLogoContainer}>
             <PayPulseIcon size={60} color="gradient" />
           </View>
-          <Text style={styles.aboutTitle}>PayPulse</Text>
+          <Text style={styles.aboutTitle}>PayPulse Stellar</Text>
           <Text style={styles.aboutText}>
-            Send crypto payments online or offline with Bluetooth. Powered by Solana blockchain.
+            Send crypto payments online or offline with Bluetooth. Powered by Stellar blockchain.
           </Text>
           <Text style={styles.aboutCopyright}>© 2025 PayPulse. All rights reserved.</Text>
         </View>

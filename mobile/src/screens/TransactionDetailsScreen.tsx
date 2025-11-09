@@ -30,7 +30,7 @@ export const TransactionDetailsScreen: React.FC<TransactionDetailsScreenProps> =
 
   const openExplorer = () => {
     if (transaction.signature) {
-      const url = `https://explorer.solana.com/tx/${transaction.signature}?cluster=testnet`;
+      const url = `https://stellar.expert/explorer/testnet/tx/${transaction.signature}`;
       Linking.openURL(url);
     }
   };
@@ -102,10 +102,10 @@ export const TransactionDetailsScreen: React.FC<TransactionDetailsScreenProps> =
             styles.amount,
             { color: transaction.type === 'sent' ? '#FF6B6B' : '#14F195' }
           ]}>
-            {transaction.type === 'sent' ? '-' : '+'}{transaction.amount} SOL
+            {transaction.type === 'sent' ? '-' : '+'}{transaction.amount} XLM
           </Text>
           <Text style={styles.amountUsd}>
-            ≈ ${(transaction.amount * 100).toFixed(2)} USD
+            ≈ ${(transaction.amount * 0.12).toFixed(2)} USD
           </Text>
         </View>
 
@@ -149,7 +149,7 @@ export const TransactionDetailsScreen: React.FC<TransactionDetailsScreenProps> =
           {transaction.fee && (
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Network Fee</Text>
-              <Text style={styles.detailValue}>{transaction.fee} SOL</Text>
+              <Text style={styles.detailValue}>{transaction.fee || '0.00001'} XLM</Text>
             </View>
           )}
 
@@ -164,7 +164,7 @@ export const TransactionDetailsScreen: React.FC<TransactionDetailsScreenProps> =
         {/* Actions */}
         {transaction.signature && (
           <TouchableOpacity style={styles.explorerButton} onPress={openExplorer}>
-            <Text style={styles.explorerButtonText}>View on Solana Explorer</Text>
+            <Text style={styles.explorerButtonText}>View on Stellar Expert</Text>
             <Text style={styles.explorerButtonIcon}>→</Text>
           </TouchableOpacity>
         )}

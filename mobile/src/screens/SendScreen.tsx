@@ -75,7 +75,7 @@ export const SendScreen: React.FC<SendScreenProps> = ({ onBack, onScanQR, initia
         <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Text style={styles.backButtonText}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Send SOL</Text>
+        <Text style={styles.title}>Send XLM</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -84,7 +84,7 @@ export const SendScreen: React.FC<SendScreenProps> = ({ onBack, onScanQR, initia
           <Text style={styles.label}>Recipient Address</Text>
           <TextInput
             style={[styles.input, initialRecipient && styles.inputAutofilled]}
-            placeholder="Enter Solana address"
+            placeholder="Enter Stellar address (G...)"
             placeholderTextColor="#666"
             value={recipient}
             onChangeText={setRecipient}
@@ -102,7 +102,7 @@ export const SendScreen: React.FC<SendScreenProps> = ({ onBack, onScanQR, initia
         </View>
 
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Amount (SOL)</Text>
+          <Text style={styles.label}>Amount (XLM)</Text>
           <View style={styles.amountInputWrapper}>
             <TextInput
               style={styles.amountInput}
@@ -112,7 +112,7 @@ export const SendScreen: React.FC<SendScreenProps> = ({ onBack, onScanQR, initia
               onChangeText={setAmount}
               keyboardType="decimal-pad"
             />
-            <Text style={styles.currency}>SOL</Text>
+            <Text style={styles.currency}>XLM</Text>
           </View>
           <View style={styles.quickAmounts}>
             {['0.1', '0.5', '1.0', '5.0'].map((amt) => (
@@ -130,12 +130,12 @@ export const SendScreen: React.FC<SendScreenProps> = ({ onBack, onScanQR, initia
         <View style={styles.summary}>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Network Fee</Text>
-            <Text style={styles.summaryValue}>~0.000005 SOL</Text>
+            <Text style={styles.summaryValue}>~0.00001 XLM</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Total</Text>
             <Text style={styles.summaryValueBold}>
-              {amount ? (parseFloat(amount) + 0.000005).toFixed(6) : '0.00'} SOL
+              {amount ? (parseFloat(amount) + 0.00001).toFixed(6) : '0.00'} XLM
             </Text>
           </View>
         </View>

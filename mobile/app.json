@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PayPulse",
+    "name": "PayPulse Stellar",
     "slug": "paypulse",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -14,7 +14,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.solana.bluetoothpay",
+      "bundleIdentifier": "com.stellar.bluetoothpay",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to enable offline payments",
         "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to enable offline payments"
@@ -24,7 +24,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#0f0f23"
       },
-      "package": "com.solana.bluetoothpay",
+      "package": "com.stellar.bluetoothpay",
       "permissions": [
         "BLUETOOTH",
         "BLUETOOTH_ADMIN",
@@ -36,20 +36,7 @@
         "android.permission.BLUETOOTH_CONNECT"
       ]
     },
-    "plugins": [
-      [
-        "react-native-ble-plx",
-        {
-          "isBackgroundEnabled": true,
-          "modes": [
-            "peripheral",
-            "central"
-          ],
-          "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to use Bluetooth for offline payments"
-        }
-      ],
-      "./plugins/withBLEAdvertiser.js"
-    ],
+    "plugins": [],
     "extra": {
       "eas": {
         "projectId": "434c43ab-81a7-41de-a174-530a3b452b72"

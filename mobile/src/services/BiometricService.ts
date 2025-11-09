@@ -54,7 +54,7 @@ export class BiometricService {
   }
 
   async authenticateForPayment(amount: number): Promise<boolean> {
-    return this.authenticate(`Confirm payment of ${amount} SOL`);
+    return this.authenticate(`Confirm payment of ${amount} XLM`);
   }
 
   async authenticateForExport(): Promise<boolean> {

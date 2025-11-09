@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { WalletScreen } from './WalletScreen';
 import { SendScreen } from './SendScreen';
 import { ReceiveScreen } from './ReceiveScreen';
-import { BluetoothPaymentScreen } from './BluetoothPaymentScreen';
+import BluetoothPaymentScreen from './BluetoothPaymentScreen';
+import BluetoothDevicesScreen from './BluetoothDevicesScreen';
 import { HistoryScreen } from './HistoryScreen';
 import { ProfileScreen } from './ProfileScreen';
 import { ScanQRScreen } from './ScanQRScreen';
@@ -60,7 +61,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
           />
         );
       case 'bluetooth':
-        return <BluetoothPaymentScreen onBack={() => setCurrentScreen('wallet')} />;
+        return <BluetoothPaymentScreen onBack={() => setCurrentScreen('wallet')} onManageDevices={() => setCurrentScreen('bluetoothDevices')} />;
+      case 'bluetoothDevices':
+        return <BluetoothDevicesScreen onBack={() => setCurrentScreen('bluetooth')} />;
       case 'history':
         return (
           <HistoryScreen 

@@ -1,4 +1,4 @@
-import { SolanaService } from './SolanaService';
+import { StellarService } from './StellarService';
 import { StorageService } from './StorageService';
 import { NotificationService } from './NotificationService';
 
@@ -68,11 +68,11 @@ export class ErrorRecoveryService {
     try {
       console.log(`🔄 Retrying transaction ${transactionId}...`);
 
-      const solana = new SolanaService();
+      const stellar = new StellarService('testnet');
       const storage = new StorageService();
 
       // Check if online
-      const online = await solana.isOnline();
+      const online = await stellar.isOnline();
       if (!online) {
         console.log('⚠️ Still offline, will retry later');
         setTimeout(() => this.retryTransaction(transactionId), this.retryDelay);
@@ -85,7 +85,7 @@ export class ErrorRecoveryService {
         throw new Error('Wallet not found');
       }
 
-      const signature = await solana.sendTransaction(
+      const hash = await stellar.sendTransaction(
         wallet.encryptedPrivateKey,
         failed.transaction.recipient,
         failed.transaction.amount
@@ -132,7 +132,7 @@ export class ErrorRecoveryService {
     }
 
     if (message.includes('insufficient') || message.includes('balance')) {
-      return 'Insufficient balance. Please add more SOL to your wallet.';
+      return 'Insufficient balance. Please add more XLM to your wallet.';
     }
 
     if (message.includes('timeout')) {
@@ -184,7 +184,7 @@ export class ErrorRecoveryService {
       console.log('🔄 Recovering app state...');
 
       const storage = new StorageService();
-      const solana = new SolanaService();
+      const stellar = new StellarService('testnet');
 
       // Check for pending transactions
       const pendingTxs = await storage.getOfflineTransactions();
@@ -193,7 +193,7 @@ export class ErrorRecoveryService {
         console.log(`Found ${pendingTxs.length} pending transactions`);
 
         // Check if online
-        const online = await solana.isOnline();
+        const online = await stellar.isOnline();
         
         if (online) {
           console.log('Online - attempting to sync pending transactions');

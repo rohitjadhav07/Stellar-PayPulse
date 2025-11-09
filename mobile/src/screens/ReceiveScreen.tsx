@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Share, Alert } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { StorageService } from '../services/StorageService';
-import { SolanaService } from '../services/SolanaService';
+import { StellarService } from '../services/StellarService';
 
 export const ReceiveScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [publicKey, setPublicKey] = useState<string>('');
@@ -10,7 +10,7 @@ export const ReceiveScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [loading, setLoading] = useState(true);
 
   const storage = new StorageService();
-  const solana = new SolanaService('testnet');
+  const stellar = new StellarService('testnet');
 
   useEffect(() => {
     loadWalletData();
@@ -21,7 +21,7 @@ export const ReceiveScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       const wallet = await storage.getWallet();
       if (wallet) {
         setPublicKey(wallet.publicKey);
-        const bal = await solana.getBalance(wallet.publicKey);
+        const bal = await stellar.getBalance(wallet.publicKey);
         setBalance(bal);
       }
     } catch (error) {
@@ -44,7 +44,7 @@ export const ReceiveScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Send SOL to my address:\n${publicKey}`,
+        message: `Send XLM to my Stellar address:\n${publicKey}`,
       });
     } catch (error) {
       console.error('Share failed:', error);
@@ -65,7 +65,7 @@ export const ReceiveScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Text style={styles.backButtonText}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Receive SOL</Text>
+        <Text style={styles.title}>Receive XLM</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -79,16 +79,16 @@ export const ReceiveScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               color="#000"
             />
           </View>
-          <Text style={styles.qrLabel}>Scan to send SOL</Text>
+          <Text style={styles.qrLabel}>Scan to send XLM</Text>
         </View>
 
         <View style={styles.balanceCard}>
           <Text style={styles.balanceLabel}>Current Balance</Text>
-          <Text style={styles.balanceAmount}>{balance.toFixed(4)} SOL</Text>
+          <Text style={styles.balanceAmount}>{balance.toFixed(4)} XLM</Text>
         </View>
 
         <View style={styles.addressCard}>
-          <Text style={styles.addressLabel}>Your Solana Address</Text>
+          <Text style={styles.addressLabel}>Your Stellar Address</Text>
           <Text style={styles.addressText} numberOfLines={2}>
             {publicKey}
           </Text>
@@ -110,7 +110,7 @@ export const ReceiveScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <Text style={styles.infoIcon}>💡</Text>
           <Text style={styles.infoTitle}>How to receive</Text>
           <Text style={styles.infoText}>
-            Share your QR code or address with the sender. They can scan it to send SOL to you, even offline via Bluetooth.
+            Share your QR code or Stellar address with the sender. They can scan it to send XLM to you, even offline via Bluetooth.
           </Text>
         </View>
       </View>

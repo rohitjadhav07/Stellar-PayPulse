@@ -57,7 +57,7 @@ export class NotificationService {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: '💰 Payment Received',
-        body: `You received ${amount} SOL from ${sender.substring(0, 8)}...`,
+        body: `You received ${amount} XLM from ${sender.substring(0, 8)}...`,
         data: { type: 'payment_received', amount, sender },
         sound: true,
       },
@@ -69,7 +69,7 @@ export class NotificationService {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: '✅ Payment Sent',
-        body: `Sent ${amount} SOL to ${recipient.substring(0, 8)}...`,
+        body: `Sent ${amount} XLM to ${recipient.substring(0, 8)}...`,
         data: { type: 'payment_sent', amount, recipient },
       },
       trigger: null,
@@ -80,7 +80,7 @@ export class NotificationService {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: '✅ Transaction Confirmed',
-        body: 'Your transaction has been confirmed on Solana',
+        body: 'Your transaction has been confirmed on Stellar',
         data: { type: 'confirmed', txHash },
       },
       trigger: null,

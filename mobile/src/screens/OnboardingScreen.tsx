@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { StorageService } from '../services/StorageService';
-import { SolanaService } from '../services/SolanaService';
+import { StellarService } from '../services/StellarService';
 import { PayPulseIcon } from '../components/PayPulseIcon';
 
 interface OnboardingScreenProps {
@@ -17,7 +17,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
   const [loading, setLoading] = useState(false);
 
   const storage = new StorageService();
-  const solana = new SolanaService();
+  const stellar = new StellarService('testnet');
 
   const handleNext = () => {
     if (mode === 'register' && step === 1) {
@@ -35,12 +35,12 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
       // Save user data
       await storage.saveUserData(email, phone);
       
-      // Create deterministic wallet from email+phone (so it's always the same)
+      // Create deterministic Stellar wallet from email+phone (so it's always the same)
       const seed = `paypulse:${email}:${phone}`;
-      const wallet = await solana.createWallet(seed);
+      const wallet = await stellar.createWallet(seed);
       await storage.saveWallet(wallet.publicKey, wallet.secretKey);
       
-      console.log('✅ Wallet created:', wallet.publicKey.substring(0, 8) + '...');
+      console.log('✅ Stellar wallet created:', wallet.publicKey.substring(0, 8) + '...');
       
       onComplete();
     } catch (error) {
@@ -59,15 +59,15 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
         return;
       }
 
-      // Recreate wallet from credentials
+      // Recreate Stellar wallet from credentials
       const seed = `paypulse:${email}:${phone}`;
-      const wallet = await solana.createWallet(seed);
+      const wallet = await stellar.createWallet(seed);
       
       // Save to storage
       await storage.saveUserData(email, phone);
       await storage.saveWallet(wallet.publicKey, wallet.secretKey);
       
-      console.log('✅ Logged in with wallet:', wallet.publicKey.substring(0, 8) + '...');
+      console.log('✅ Logged in with Stellar wallet:', wallet.publicKey.substring(0, 8) + '...');
       
       onComplete();
     } catch (error) {
@@ -99,7 +99,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
                 <Text style={styles.featureIcon}>⚡</Text>
                 <View style={styles.featureContent}>
                   <Text style={styles.featureTitle}>Offline Payments</Text>
-                  <Text style={styles.featureText}>Send SOL via Bluetooth without internet</Text>
+                  <Text style={styles.featureText}>Send XLM via Bluetooth without internet</Text>
                 </View>
               </View>
 
@@ -263,7 +263,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
             </View>
             <Text style={styles.title}>Secure Wallet Setup</Text>
             <Text style={styles.subtitle}>
-              We'll create a secure Solana wallet for you. Your keys are encrypted and stored only on your device.
+              We'll create a secure Stellar wallet for you. Your keys are encrypted and stored only on your device.
             </Text>
 
             <View style={styles.featureList}>
@@ -294,8 +294,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
               <View style={styles.featureItem}>
                 <Text style={styles.featureIcon}>✓</Text>
                 <View style={styles.featureContent}>
-                  <Text style={styles.featureTitle}>Solana Blockchain</Text>
-                  <Text style={styles.featureText}>Fast, secure, and low-cost transactions</Text>
+                  <Text style={styles.featureTitle}>Stellar Blockchain</Text>
+                  <Text style={styles.featureText}>Fast (3-5s), secure, and ultra low-cost transactions</Text>
                 </View>
               </View>
             </View>

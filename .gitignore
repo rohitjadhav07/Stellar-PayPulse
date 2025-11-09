@@ -56,5 +56,6 @@ rustup-init.exe
 # Temporary files
 *.tmp
 *.temp
-*.bat
-*.ps1
+
+# Keep important scripts
+!mobile/start-tunnel.bat

@@ -52,7 +52,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
     if (newNetwork === 'mainnet') {
       Alert.alert(
         'Switch to Mainnet?',
-        'You are about to switch to Mainnet. Real SOL will be used for transactions. Are you sure?',
+        'You are about to switch to Mainnet. Real XLM will be used for transactions. Are you sure?',
         [
           { text: 'Cancel', style: 'cancel' },
           {
@@ -195,7 +195,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
             >
               <View style={styles.optionContent}>
                 <Text style={styles.optionTitle}>Mainnet</Text>
-                <Text style={styles.optionSubtitle}>⚠️ Real SOL</Text>
+                <Text style={styles.optionSubtitle}>⚠️ Real XLM</Text>
               </View>
               {network === 'mainnet' && <Text style={styles.checkmark}>✓</Text>}
             </TouchableOpacity>
@@ -296,8 +296,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>PayPulse</Text>
-          <Text style={styles.footerSubtext}>Offline-first Solana payments</Text>
+          <Text style={styles.footerText}>PayPulse Stellar</Text>
+          <Text style={styles.footerSubtext}>Offline-first Stellar payments</Text>
         </View>
       </ScrollView>
     </View>

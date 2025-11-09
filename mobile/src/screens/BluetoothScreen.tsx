@@ -131,7 +131,7 @@ export const BluetoothScreen: React.FC<{ onBack: () => void }> = ({ onBack }) =>
               <Text style={styles.infoIcon}>📤</Text>
               <Text style={styles.infoTitle}>Send Payment</Text>
               <Text style={styles.infoText}>
-                Scan for nearby devices to send SOL via Bluetooth
+                Scan for nearby devices to send XLM via Bluetooth
               </Text>
             </View>
 

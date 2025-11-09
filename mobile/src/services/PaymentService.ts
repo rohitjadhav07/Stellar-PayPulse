@@ -1,13 +1,14 @@
-import { SolanaService } from './SolanaService';
+import { StellarService } from './StellarService';
 import { BluetoothService } from './BluetoothService';
 import { StorageService } from './StorageService';
 import { NotificationService } from './NotificationService';
 import { ErrorRecoveryService } from './ErrorRecoveryService';
 import { OfflineTransaction } from '../types';
+import { getPaymentAsset } from '../config/token';
 import { v4 as uuidv4 } from 'uuid';
 
 export class PaymentService {
-  private solana: SolanaService;
+  private stellar: StellarService;
   private bluetooth: BluetoothService | null = null;
   private storage: StorageService;
   private notifications: NotificationService;
@@ -15,7 +16,7 @@ export class PaymentService {
   private isOnline: boolean = true;
 
   constructor() {
-    this.solana = new SolanaService('testnet');
+    this.stellar = new StellarService('testnet');
     this.storage = new StorageService();
     this.notifications = NotificationService.getInstance();
     this.errorRecovery = ErrorRecoveryService.getInstance();
@@ -30,7 +31,7 @@ export class PaymentService {
   }
 
   private async checkConnectivity(): Promise<void> {
-    this.isOnline = await this.solana.isOnline();
+    this.isOnline = await this.stellar.isOnline();
   }
 
   async sendPayment(
@@ -55,20 +56,25 @@ export class PaymentService {
     const txId = uuidv4();
     
     try {
-      const signature = await this.solana.sendTransaction(
+      // Get payment asset (PAYPULSE token or native XLM)
+      const asset = getPaymentAsset();
+      
+      const hash = await this.stellar.sendTransaction(
         secretKey,
         recipientPublicKey,
-        amount
+        amount,
+        undefined, // memo
+        asset || undefined // custom token or undefined for XLM
       );
 
       // Wait for confirmation
-      const confirmed = await this.solana.confirmTransaction(signature);
+      const confirmed = await this.stellar.confirmTransaction(hash);
       
       if (confirmed) {
-        await this.notifications.notifyTransactionConfirmed(signature);
+        await this.notifications.notifyTransactionConfirmed(hash);
       }
 
-      return { success: true, txId: signature };
+      return { success: true, txId: hash };
     } catch (error) {
       console.error('Online payment failed:', error);
       
@@ -133,18 +139,23 @@ export class PaymentService {
             continue;
           }
 
-          // Submit to Solana blockchain
-          const signature = await this.solana.sendTransaction(
+          // Get payment asset
+          const asset = getPaymentAsset();
+          
+          // Submit to Stellar blockchain
+          const hash = await this.stellar.sendTransaction(
             wallet.encryptedPrivateKey,
             tx.recipient,
-            tx.amount
+            tx.amount,
+            undefined, // memo
+            asset || undefined
           );
 
-          console.log(`✅ Synced transaction ${tx.id}:`, signature);
+          console.log(`✅ Synced transaction ${tx.id}:`, hash);
           synced++;
 
           // Wait for confirmation
-          await this.solana.confirmTransaction(signature);
+          await this.stellar.confirmTransaction(hash);
         } catch (error) {
           console.error(`❌ Failed to sync transaction ${tx.id}:`, error);
           

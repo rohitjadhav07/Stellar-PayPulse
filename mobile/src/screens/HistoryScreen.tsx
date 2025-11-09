@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { StorageService } from '../services/StorageService';
+import { StellarService } from '../services/StellarService';
 
 interface Transaction {
   id: string;
@@ -22,22 +23,33 @@ interface HistoryScreenProps {
 export const HistoryScreen: React.FC<HistoryScreenProps> = ({ onBack, onTransactionSelect }) => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const [loading, setLoading] = useState(true);
 
   const storage = new StorageService();
+  const stellar = new StellarService('testnet');
 
   useEffect(() => {
     loadTransactions();
   }, []);
 
+  const openInExplorer = (txHash: string) => {
+    const url = `https://stellar.expert/explorer/testnet/tx/${txHash}`;
+    Linking.openURL(url);
+  };
+
   const loadTransactions = async () => {
     try {
+      setLoading(true);
+      const wallet = await storage.getWallet();
+      if (!wallet) return;
+
       // Load offline/pending transactions
       const offlineTxs = await storage.getOfflineTransactions();
       
-      // Convert to Transaction format
-      const transactions: Transaction[] = offlineTxs.map(tx => ({
+      // Convert offline txs to Transaction format
+      const pendingTransactions: Transaction[] = offlineTxs.map(tx => ({
         id: tx.id,
-        type: 'send', // Offline transactions are always sends
+        type: 'send',
         amount: tx.amount,
         recipient: tx.recipient,
         timestamp: tx.timestamp,
@@ -45,25 +57,29 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ onBack, onTransact
         mode: 'offline'
       }));
 
-      // Add mock completed transactions for demo
-      // In production, fetch from Solana blockchain
-      const mockCompleted: Transaction[] = [
-        {
-          id: 'demo-1',
-          type: 'receive',
-          amount: 1.0,
-          sender: 'Demo...Sender',
-          timestamp: Date.now() - 3600000,
-          status: 'completed',
-          mode: 'online',
-          txHash: 'Demo...Hash'
-        }
-      ];
+      // Fetch real transactions from Stellar blockchain
+      const stellarTxs = await stellar.getRecentTransactions(wallet.publicKey, 20);
+      
+      const completedTransactions: Transaction[] = stellarTxs.map((tx: any) => ({
+        id: tx.hash,
+        type: tx.from === wallet.publicKey ? 'send' : 'receive',
+        amount: parseFloat(tx.amount || '0'),
+        recipient: tx.to,
+        sender: tx.from,
+        timestamp: tx.timestamp * 1000,
+        status: 'completed',
+        mode: 'online',
+        txHash: tx.hash
+      }));
 
-      setTransactions([...transactions, ...mockCompleted]);
+      // Combine pending and completed transactions
+      const allTransactions = [...pendingTransactions, ...completedTransactions];
+      setTransactions(allTransactions);
     } catch (error) {
       console.error('Failed to load transactions:', error);
       setTransactions([]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -145,7 +161,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ onBack, onTransact
             <Text style={styles.emptyStateEmoji}>📭</Text>
             <Text style={styles.emptyStateTitle}>No Transactions Yet</Text>
             <Text style={styles.emptyStateText}>
-              Your transaction history will appear here once you start sending or receiving SOL.
+              Your transaction history will appear here once you start sending or receiving XLM.
             </Text>
           </View>
         ) : (
@@ -180,10 +196,20 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ onBack, onTransact
                 </Text>
                 <View style={styles.transactionFooter}>
                   <Text style={styles.transactionTime}>{formatTime(tx.timestamp)}</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: getStatusColor(tx.status) + '20' }]}>
-                    <Text style={[styles.statusText, { color: getStatusColor(tx.status) }]}>
-                      {getStatusText(tx.status)}
-                    </Text>
+                  <View style={styles.transactionFooterRight}>
+                    <View style={[styles.statusBadge, { backgroundColor: getStatusColor(tx.status) + '20' }]}>
+                      <Text style={[styles.statusText, { color: getStatusColor(tx.status) }]}>
+                        {getStatusText(tx.status)}
+                      </Text>
+                    </View>
+                    {tx.txHash && tx.status === 'completed' && (
+                      <TouchableOpacity 
+                        onPress={() => openInExplorer(tx.txHash!)}
+                        style={styles.explorerButton}
+                      >
+                        <Text style={styles.explorerButtonText}>🔗</Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               </View>
@@ -195,7 +221,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ onBack, onTransact
                 ]}>
                   {tx.type === 'send' ? '-' : '+'}{tx.amount.toFixed(4)}
                 </Text>
-                <Text style={styles.amountCurrency}>SOL</Text>
+                <Text style={styles.amountCurrency}>XLM</Text>
               </View>
             </TouchableOpacity>
           ))
@@ -337,6 +363,12 @@ const styles = StyleSheet.create({
   transactionFooter: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  transactionFooterRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   transactionTime: {
     color: '#666',
@@ -351,6 +383,12 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 10,
     fontWeight: '600',
+  },
+  explorerButton: {
+    padding: 4,
+  },
+  explorerButtonText: {
+    fontSize: 16,
   },
   transactionAmount: {
     alignItems: 'flex-end',
